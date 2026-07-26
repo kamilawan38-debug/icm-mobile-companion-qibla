@@ -146,7 +146,7 @@
       border-radius: 18px;
       padding: 10px;
       display: grid;
-      grid-template-columns: 42px 1fr auto;
+      grid-template-columns: 32px 1fr auto;
       align-items: center;
       gap: 11px;
       color: var(--text);
@@ -170,14 +170,11 @@
     }
 
     .current-prayer-float-icon {
-      width: 42px;
+      width: 32px;
       height: 42px;
-      border-radius: 13px;
       display: grid;
       place-items: center;
       color: var(--gold);
-      background: var(--green-pale);
-      border: 1px solid color-mix(in srgb, var(--primary) 12%, var(--border));
     }
 
     .current-prayer-float-icon .site-icon {
@@ -212,14 +209,11 @@
 
     .current-prayer-float-time {
       color: var(--primary);
-      min-width: 78px;
-      padding: 9px 10px;
-      border-radius: 12px;
-      background: var(--green-pale);
+      min-width: 72px;
       font-size: 16px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      text-align: center;
+      text-align: right;
       white-space: nowrap;
     }
 
@@ -231,13 +225,10 @@
 
     [data-theme="dark"] .current-prayer-float-icon {
       color: var(--soft-gold);
-      background: rgba(139, 208, 168, .12);
-      border-color: rgba(139, 208, 168, .16);
     }
 
     [data-theme="dark"] .current-prayer-float-time {
       color: var(--soft-gold);
-      background: rgba(242, 185, 75, .1);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -602,15 +593,6 @@
       font-weight: 700;
     }
 
-    .prayer-row.selected .prayer-name::after {
-      content: "";
-      width: 6px;
-      height: 6px;
-      flex: 0 0 auto;
-      border-radius: 50%;
-      background: var(--gold);
-    }
-
     .prayer-row.selected .prayer-glyph {
       color: var(--soft-gold);
     }
@@ -626,10 +608,6 @@
     }
 
     [data-theme="dark"] .prayer-row.selected .iqamah-time { color: var(--soft-gold); }
-
-    [data-theme="dark"] .prayer-row.selected .prayer-name::after {
-      background: var(--soft-gold);
-    }
 
     [data-theme="dark"] .prayer-row:not(.selected) .prayer-name {
       color: var(--text);
