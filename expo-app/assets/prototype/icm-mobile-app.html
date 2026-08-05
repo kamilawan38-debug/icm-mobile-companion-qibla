@@ -31,6 +31,8 @@
       --gold: #c58a18;
       --soft-gold: #e0b866;
       --shadow: 0 12px 28px rgba(0, 84, 61, .07);
+      --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -108,6 +110,18 @@
     .content::-webkit-scrollbar { display: none; }
     .page { display: none; }
     .page.active { display: block; }
+    .page.page-enter-forward { animation: page-enter-forward .18s var(--ease-out-strong); }
+    .page.page-enter-backward { animation: page-enter-backward .18s var(--ease-out-strong); }
+
+    @keyframes page-enter-forward {
+      from { opacity: .72; transform: translateX(6px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes page-enter-backward {
+      from { opacity: .72; transform: translateX(-6px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
 
     .card {
       background: var(--surface);
@@ -127,6 +141,20 @@
       background: var(--surface);
       position: relative;
       overflow: hidden;
+    }
+
+    .next-card.current-prayer-changing .current-prayer-top-icon,
+    .next-card.current-prayer-changing .hero-name,
+    .next-card.current-prayer-changing .hero-time,
+    .current-prayer-float.current-prayer-changing .current-prayer-float-icon,
+    .current-prayer-float.current-prayer-changing .current-prayer-float-copy,
+    .current-prayer-float.current-prayer-changing .current-prayer-float-time {
+      animation: current-prayer-change .22s var(--ease-out-strong);
+    }
+
+    @keyframes current-prayer-change {
+      from { opacity: .5; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     [data-theme="dark"] .next-card {
@@ -156,8 +184,8 @@
       text-align: left;
       opacity: 0;
       pointer-events: none;
-      transform: translate(-50%, -12px) scale(.97);
-      transition: opacity .2s ease, transform .24s cubic-bezier(.2, .8, .2, 1);
+      transform: translate(-50%, -16px) scale(.965);
+      transition: opacity .18s var(--ease-out-strong), transform .22s var(--ease-out-strong);
       -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
       cursor: pointer;
@@ -231,8 +259,56 @@
       color: var(--soft-gold);
     }
 
+    .confirmation-banner {
+      position: absolute;
+      z-index: 80;
+      top: calc(12px + var(--safe-top));
+      left: 50%;
+      width: min(286px, calc(100% - 32px - var(--safe-left) - var(--safe-right)));
+      min-height: 50px;
+      padding: 9px 12px;
+      border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+      border-radius: 14px;
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      align-items: center;
+      gap: 9px;
+      color: var(--text);
+      background: var(--surface);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -10px) scale(.97);
+      transition: opacity .16s var(--ease-out-strong), transform .2s var(--ease-out-strong);
+    }
+
+    .confirmation-banner.visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .confirmation-banner-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      background: var(--green-pale);
+    }
+
+    .confirmation-banner-icon i,
+    .confirmation-banner-icon svg { width: 15px; height: 15px; stroke-width: 2.2; }
+    .confirmation-banner span:last-child { font-size: 12px; line-height: 1.25; font-weight: 800; }
+
+    [data-theme="dark"] .confirmation-banner {
+      border-color: rgba(242,185,75,.16);
+      background: var(--surface);
+    }
+    [data-theme="dark"] .confirmation-banner-icon { color: var(--soft-gold); background: rgba(242,185,75,.1); }
+
     @media (prefers-reduced-motion: reduce) {
-      .current-prayer-float { transition: none; }
+      .current-prayer-float,
+      .confirmation-banner { transition: none; }
     }
 
     .icon-disc {
@@ -316,46 +392,40 @@
     }
 
     .schedule-link {
+      width: fit-content;
+      min-height: 38px;
       display: inline-grid;
-      grid-template-columns: auto 24px;
+      grid-template-columns: 20px auto;
       align-items: center;
-      gap: 7px;
-      margin-top: 9px;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 8px 12px 8px 10px;
+      border: 1px solid color-mix(in srgb, var(--primary) 15%, var(--border));
+      border-radius: 12px;
       color: var(--primary);
+      background: color-mix(in srgb, var(--green-pale) 76%, var(--surface));
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       text-decoration: none;
       white-space: nowrap;
+      transition: transform .14s var(--ease-out-strong), border-color .18s ease, background .18s ease;
     }
 
-    .schedule-link-icon {
-      width: 24px;
-      height: 24px;
-      border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
-      border-radius: 7px;
-      display: grid;
-      place-items: center;
-      color: var(--primary);
-      background: var(--green-pale);
-      transition: transform .16s ease, background .16s ease;
+    .schedule-link > i,
+    .schedule-link > svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 1.8;
     }
 
-    .schedule-link-icon i,
-    .schedule-link-icon svg {
-      width: 14px;
-      height: 14px;
-      stroke-width: 2;
+    .schedule-link:active {
+      transform: scale(.98);
     }
 
-    .schedule-link:active .schedule-link-icon {
-      transform: translateX(2px);
-    }
-
-    [data-theme="dark"] .schedule-link { color: var(--soft); }
-    [data-theme="dark"] .schedule-link-icon {
-      color: var(--soft-gold);
-      border-color: rgba(242, 185, 75, .18);
-      background: rgba(242, 185, 75, .1);
+    [data-theme="dark"] .schedule-link {
+      color: var(--soft);
+      border-color: rgba(139, 208, 168, .16);
+      background: rgba(139, 208, 168, .08);
     }
 
     .schedule-nav {
@@ -379,10 +449,11 @@
       color: var(--primary);
       background: var(--green-pale);
       cursor: pointer;
+      transition: transform .14s var(--ease-out-strong), background .18s ease, border-color .18s ease;
     }
 
     .schedule-nav button:active {
-      transform: translateY(1px);
+      transform: scale(.97);
     }
 
     [data-theme="dark"] .schedule-nav button {
@@ -439,6 +510,21 @@
       letter-spacing: .055em;
       line-height: 1;
       text-transform: uppercase;
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .08);
+      transition: transform .14s var(--ease-out-strong), filter .18s ease, opacity .16s ease;
+    }
+
+    .schedule-nav .schedule-today-button:active {
+      transform: scale(.97);
+    }
+
+    .schedule-nav.is-changing .schedule-date {
+      animation: schedule-date-swap .18s var(--ease-out-strong);
+    }
+
+    @keyframes schedule-date-swap {
+      from { opacity: .68; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .schedule-nav .schedule-today-button[hidden] { display: none; }
@@ -547,6 +633,18 @@
       color: var(--text-2);
       position: relative;
       font-size: 15px;
+    }
+
+    .prayer-list.animate-rows .prayer-row {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: prayer-row-in .22s var(--ease-out-strong) forwards;
+      animation-delay: var(--row-delay, 0ms);
+    }
+
+    @keyframes prayer-row-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .prayer-row + .prayer-row { border-top: 1px solid color-mix(in srgb, var(--border) 68%, transparent); }
@@ -676,6 +774,17 @@
     .notification-pick[aria-pressed="true"] {
       color: var(--primary);
       background: color-mix(in srgb, var(--primary) 9%, transparent);
+    }
+    .notification-pick.bell-confirmed i,
+    .notification-pick.bell-confirmed svg {
+      transform-origin: 50% 14%;
+      animation: bell-confirmed .26s var(--ease-out-strong);
+    }
+    @keyframes bell-confirmed {
+      0% { transform: rotate(0deg) scale(.94); }
+      34% { transform: rotate(-11deg) scale(1.03); }
+      68% { transform: rotate(8deg) scale(1.01); }
+      100% { transform: rotate(0deg) scale(1); }
     }
     [data-theme="dark"] .notification-pick { color: rgba(234,244,238,.66); background: transparent; }
     [data-theme="dark"] .notification-pick[aria-pressed="true"] { color: var(--soft-gold); background: rgba(242,185,75,.1); }
@@ -981,6 +1090,29 @@
 
     .full-schedule-panel {
       margin-top: -2px;
+      padding: 16px;
+      border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
+      border-radius: 18px;
+      background: var(--surface);
+    }
+
+    .full-schedule-kicker {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--primary);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .full-schedule-kicker i,
+    .full-schedule-kicker svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 1.8;
     }
 
     .full-schedule-panel h2 {
@@ -994,16 +1126,23 @@
     }
 
     .full-schedule-panel .islamic-month {
-      margin: 0 0 14px;
+      margin: 0 0 5px;
       color: var(--gold);
       font-size: 13px;
       font-weight: 800;
     }
 
+    .full-schedule-note {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
     .schedule-controls {
       display: grid;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 0;
     }
 
     .schedule-controls select,
@@ -1043,7 +1182,21 @@
     .schedule-day-list {
       display: grid;
       gap: 10px;
+      margin-top: 12px;
       padding-bottom: 8px;
+    }
+
+    .page[data-page="Full Schedule"].is-entering .full-schedule-panel {
+      animation: full-schedule-enter .22s var(--ease-out-strong);
+    }
+
+    .page[data-page="Full Schedule"].is-entering .schedule-day-list {
+      animation: full-schedule-enter .26s var(--ease-out-strong);
+    }
+
+    @keyframes full-schedule-enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .day-schedule-card {
@@ -1182,6 +1335,13 @@
     .day-prayer-box.sunrise-only strong {
       color: var(--primary);
     }
+
+    [data-theme="dark"] .full-schedule-panel {
+      border-color: rgba(255,255,255,.08);
+      background: rgba(0,48,36,.7);
+    }
+
+    [data-theme="dark"] .full-schedule-kicker { color: #8bd0a8; }
 
     [data-theme="dark"] .full-schedule-panel h2 {
       color: var(--soft-gold);
@@ -1527,7 +1687,16 @@
       appearance: none;
       background: var(--surface);
       box-shadow: none;
-      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: news-card-in .24s var(--ease-out-strong) forwards;
+      animation-delay: var(--news-delay, 0ms);
+      transition: transform .16s var(--ease-out-strong), border-color .16s ease, box-shadow .16s ease;
+    }
+
+    @keyframes news-card-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .news-card::before {
@@ -1561,6 +1730,7 @@
       display: block;
       object-fit: var(--news-fit, cover);
       object-position: var(--news-position, 50% 50%);
+      transition: transform .26s var(--ease-out-strong), opacity .18s ease;
     }
 
     .news-card-poster[data-fit="contain"],
@@ -1572,7 +1742,11 @@
       display: block;
       padding: 16px 17px 15px;
       background: var(--surface);
+      transition: opacity .18s ease, transform .2s var(--ease-out-strong);
     }
+
+    .news-card:active .news-card-poster { transform: scale(1.018); }
+    .news-card:active .news-card-copy { transform: translateY(1px); }
 
     .news-card-meta,
     .news-detail-meta {
@@ -1688,7 +1862,31 @@
       object-position: var(--news-position, 50% 50%);
     }
 
+    .news-detail-poster-wrap.is-handoff-target { opacity: 0; }
+
+    .news-handoff-clone {
+      position: fixed;
+      z-index: 1000;
+      display: block;
+      margin: 0;
+      pointer-events: none;
+      transform-origin: left top;
+      will-change: transform, opacity;
+    }
+
     .news-detail-copy { padding: 20px 18px 22px; background: var(--surface); }
+    .news-detail-card.is-entering .news-detail-copy {
+      animation: news-detail-handoff .24s var(--ease-out-strong);
+    }
+    .news-detail-card.is-entering:not(.has-poster-handoff) .news-detail-poster {
+      animation: news-detail-handoff .24s var(--ease-out-strong);
+      transform-origin: center top;
+    }
+
+    @keyframes news-detail-handoff {
+      from { opacity: .74; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .news-detail-copy .date { font-size: 10px; }
     .news-detail-copy h2 { margin: 0; color: var(--text); font-size: 27px; line-height: 1.08; letter-spacing: -.02em; }
     .news-detail-copy .news-lede { margin: 14px 0 0; padding-left: 13px; border-left: 3px solid var(--gold); color: var(--text-2); font-size: 15px; line-height: 1.55; }
@@ -2665,33 +2863,76 @@
     .settings-theme-heading strong { display: block; font-size: 14px; font-weight: 800; }
     .settings-theme-heading small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
 
-    .theme-toggle {
+    .theme-slider {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       width: 100%;
       padding: 4px;
-      gap: 3px;
       border: 0;
       border-radius: 14px;
       background: var(--alt);
-    }
-
-    .theme-toggle button {
-      height: 38px;
-      border: 0;
-      border-radius: 11px;
-      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
       color: var(--text-2);
       font: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .theme-toggle button.active {
-      color: var(--primary);
+    .theme-slider-indicator {
+      position: absolute;
+      z-index: 0;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border: 1px solid rgba(0,84,61,.08);
+      border-radius: 11px;
       background: var(--surface);
-      box-shadow: 0 4px 12px rgba(0,63,47,.1), inset 0 0 0 1px rgba(0,84,61,.08);
+      box-shadow: 0 4px 12px rgba(0,63,47,.09);
+      transform: translateX(0%);
+      transition: transform .24s cubic-bezier(.32,.72,0,1), background .2s ease, border-color .2s ease;
+      pointer-events: none;
+    }
+
+    .theme-slider[aria-checked="true"] .theme-slider-indicator {
+      transform: translateX(100%);
+    }
+
+    .theme-slider-option {
+      position: relative;
+      z-index: 1;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      transition: color .18s ease;
+    }
+
+    .theme-slider-option i,
+    .theme-slider-option svg {
+      width: 15px;
+      height: 15px;
+      stroke-width: 1.8;
+    }
+
+    .theme-slider[aria-checked="false"] .theme-slider-option:first-child,
+    .theme-slider[aria-checked="true"] .theme-slider-option:last-child {
+      color: var(--primary);
+    }
+
+    .theme-slider:active .theme-slider-indicator {
+      transform: translateX(0%) scale(.97);
+    }
+
+    .theme-slider[aria-checked="true"]:active .theme-slider-indicator {
+      transform: translateX(100%) scale(.97);
     }
 
     .settings-footer {
@@ -2709,12 +2950,14 @@
     }
 
     [data-theme="dark"] .settings-icon { color: #8bd0a8; background: rgba(139,208,168,.11); }
-    [data-theme="dark"] .theme-toggle { background: rgba(0,0,0,.18); }
-    [data-theme="dark"] .theme-toggle button.active {
-      color: #102319;
+    [data-theme="dark"] .theme-slider { background: rgba(0,0,0,.18); }
+    [data-theme="dark"] .theme-slider-indicator {
+      border-color: rgba(242,185,75,.18);
       background: var(--gold);
       box-shadow: 0 5px 14px rgba(197,138,24,.2);
     }
+    [data-theme="dark"] .theme-slider[aria-checked="true"] .theme-slider-option:last-child { color: #102319; }
+    [data-theme="dark"] .theme-slider[aria-checked="true"] .theme-slider-option:first-child { color: rgba(246,247,242,.56); }
 
     .settings-control-row {
       min-height: 72px;
@@ -2731,6 +2974,105 @@
     .settings-control-row.adhan-choice-row { grid-template-columns: 1fr; gap: 9px; padding-top: 14px; padding-bottom: 14px; }
     .adhan-choice-row .settings-control-actions { width: 100%; }
     .adhan-choice-row .settings-select { flex: 1; min-width: 0; }
+    .settings-control-row.warning-slider-row {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 14px 16px;
+    }
+
+    .warning-slider-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .warning-slider-value {
+      flex: 0 0 auto;
+      min-width: 54px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      color: var(--primary);
+      background: var(--green-pale);
+      font-size: 11px;
+      line-height: 1;
+      font-weight: 850;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      transform: scale(1);
+      transition: transform .16s var(--ease-out-strong), color .16s ease, background .16s ease;
+    }
+
+    .warning-slider-row.is-adjusting .warning-slider-value { transform: scale(1.07); }
+
+    .warning-slider-control {
+      display: grid;
+      gap: 2px;
+    }
+
+    .warning-slider {
+      --range-progress: 0%;
+      --range-fill: var(--primary);
+      --range-track: color-mix(in srgb, var(--muted) 24%, transparent);
+      width: 100%;
+      height: 30px;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .warning-slider::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--range-fill) 0 var(--range-progress), var(--range-track) var(--range-progress) 100%);
+    }
+
+    .warning-slider::-webkit-slider-thumb {
+      width: 20px;
+      height: 20px;
+      margin-top: -7.5px;
+      border: 3px solid var(--surface);
+      border-radius: 50%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--range-fill);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 20%, var(--border));
+      transition: transform .14s var(--ease-out-strong);
+    }
+
+    .warning-slider:active::-webkit-slider-thumb { transform: scale(.94); }
+
+    .warning-slider::-moz-range-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--range-track);
+    }
+
+    .warning-slider::-moz-range-progress {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--range-fill);
+    }
+
+    .warning-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: 3px solid var(--surface);
+      border-radius: 50%;
+      background: var(--range-fill);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 20%, var(--border));
+    }
+
+    .warning-slider-limits {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 750;
+    }
+
     .settings-control-copy { min-width: 0; display: grid; gap: 3px; }
     .settings-control-copy strong { color: var(--text); font-size: 14px; line-height: 1.15; font-weight: 800; }
     .settings-control-copy small { color: var(--muted); font-size: 11px; line-height: 1.3; }
@@ -2816,6 +3158,11 @@
 
     [data-theme="dark"] .settings-switch[aria-checked="true"] { background: #55bd8a; }
     [data-theme="dark"] .settings-select { border-color: rgba(255,255,255,.1); background: rgba(0,0,0,.18); }
+    [data-theme="dark"] .warning-slider {
+      --range-fill: var(--gold);
+      --range-track: rgba(246,247,242,.18);
+    }
+    [data-theme="dark"] .warning-slider-value { color: var(--soft-gold); background: rgba(242,185,75,.1); }
     [data-theme="dark"] .notification-status[data-state="success"] { color: #8bd0a8; }
 
     .tabbar {
@@ -2842,9 +3189,46 @@
       gap: 3px;
       position: relative;
       cursor: pointer;
+      transition: color .16s ease, transform .14s var(--ease-out-strong);
     }
 
     .tab.active { color: var(--primary); }
+    .tab:active { transform: scale(.97); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .prayer-row,
+      .news-card,
+      .news-detail-card.is-entering .news-detail-poster,
+      .news-detail-card.is-entering .news-detail-copy,
+      .qibla-dial.just-aligned,
+      .schedule-nav.is-changing .schedule-date,
+      .page[data-page="Full Schedule"].is-entering .full-schedule-panel,
+      .page[data-page="Full Schedule"].is-entering .schedule-day-list,
+      .page.page-enter-forward,
+      .page.page-enter-backward,
+      .notification-pick.bell-confirmed i,
+      .notification-pick.bell-confirmed svg,
+      .next-card.current-prayer-changing .current-prayer-top-icon,
+      .next-card.current-prayer-changing .hero-name,
+      .next-card.current-prayer-changing .hero-time,
+      .current-prayer-float.current-prayer-changing .current-prayer-float-icon,
+      .current-prayer-float.current-prayer-changing .current-prayer-float-copy,
+      .current-prayer-float.current-prayer-changing .current-prayer-float-time {
+        animation: none;
+      }
+
+      .prayer-row,
+      .news-card {
+        opacity: 1;
+        transform: none;
+      }
+
+      .schedule-link,
+      .theme-slider-indicator,
+      .warning-slider-value {
+        transition-duration: .01ms;
+      }
+    }
 
     .tab > .site-icon {
       width: 22px;
@@ -3629,6 +4013,7 @@
       font: inherit;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
+      transition: transform .16s var(--ease-out-strong);
     }
 
     .qibla-instruction {
@@ -3639,7 +4024,7 @@
       line-height: 1.4;
       font-weight: 700;
       text-align: center;
-      transition: color .2s ease;
+      transition: color .18s ease, opacity .18s ease;
     }
 
     .qibla-instruction[data-state="aligned"] { color: var(--primary); }
@@ -3664,7 +4049,7 @@
         0 3px 10px rgba(0,63,47,.08);
       -webkit-backdrop-filter: blur(24px) saturate(1.45);
       backdrop-filter: blur(24px) saturate(1.45);
-      transition: box-shadow .28s ease, border-color .28s ease, transform .16s ease;
+      transition: box-shadow .22s ease, border-color .22s ease, transform .16s var(--ease-out-strong);
     }
 
     .qibla-compass-button:active .qibla-dial { transform: scale(.985); }
@@ -3676,6 +4061,15 @@
         inset 0 12px 24px rgba(255,255,255,.72),
         0 26px 54px rgba(0,63,47,.16),
         0 3px 10px rgba(0,63,47,.08);
+    }
+
+    .qibla-dial.just-aligned {
+      animation: qibla-aligned-settle .24s var(--ease-out-strong);
+    }
+
+    @keyframes qibla-aligned-settle {
+      0% { transform: scale(.985); }
+      100% { transform: scale(1); }
     }
 
     .qibla-dial::after {
@@ -3956,12 +4350,23 @@
     }
 
     .tab { min-width: 0; border-radius: 999px; z-index: 1; }
-    .tab::before { inset: 0; border-radius: 999px; }
-    .tab.active::before {
-      inset: 0;
+    .tab::before { display: none; }
+
+    .tab-indicator {
+      position: absolute;
+      z-index: 0;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc((100% - 12px) / 5);
+      border-radius: 999px;
       border: 1px solid rgba(255,255,255,.62);
       background: linear-gradient(180deg, rgba(224,244,233,.92), rgba(207,236,220,.72));
       box-shadow: 0 8px 18px rgba(0,84,61,.10), inset 0 1px 0 rgba(255,255,255,.9);
+      pointer-events: none;
+      transform: translateX(0%);
+      transition: transform .24s cubic-bezier(.32,.72,0,1);
+      will-change: transform;
     }
 
     [data-theme="dark"] .tabbar {
@@ -3969,7 +4374,11 @@
       background: linear-gradient(180deg, rgba(19,67,52,.78), rgba(0,47,36,.68));
       box-shadow: 0 20px 46px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.12);
     }
-    [data-theme="dark"] .tab.active::before { border-color: rgba(139,208,168,.16); background: rgba(139,208,168,.15); }
+    [data-theme="dark"] .tab-indicator { border-color: rgba(139,208,168,.16); background: rgba(139,208,168,.15); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-indicator { transition-duration: .01ms; }
+    }
 
     @media (max-width: 520px) {
       .content { padding-bottom: calc(96px + var(--safe-bottom)); }
@@ -4010,8 +4419,8 @@
               <div class="progress"><span id="dayProgress"></span></div>
               <div class="countdown"><span class="countdown-prefix" id="nextCountdownLabel">Next prayer is in</span> <strong id="countdown">03:59:09</strong></div>
               <a class="schedule-link" href="#fullSchedule" data-open-full-schedule>
+                <i data-lucide="calendar-days" aria-hidden="true"></i>
                 <span>View Full Schedule</span>
-                <span class="schedule-link-icon" aria-hidden="true"><i data-lucide="chevron-right"></i></span>
               </a>
             </div>
           </article>
@@ -4035,8 +4444,10 @@
 
         <div class="page" data-page="Full Schedule">
           <article class="full-schedule-panel">
+            <div class="full-schedule-kicker"><i data-lucide="calendar-days"></i><span>Prayer timetable</span></div>
             <h2 id="fullScheduleMonth">July 2026</h2>
             <p class="islamic-month" id="fullScheduleHijri">Muharram 1448</p>
+            <p class="full-schedule-note">Daily Adhan and Iqamah times in one clear monthly view.</p>
             <div class="schedule-controls">
               <select id="fullScheduleMonthSelect" aria-label="Select month">
                 <option value="ramadan">Ramadan</option>
@@ -4139,6 +4550,11 @@
         </div>
       </section>
 
+      <div class="confirmation-banner" id="confirmationBanner" role="status" aria-live="polite" aria-hidden="true">
+        <span class="confirmation-banner-icon" aria-hidden="true"><i data-lucide="check"></i></span>
+        <span id="confirmationBannerText">Settings saved</span>
+      </div>
+
       <button class="current-prayer-float" id="currentPrayerFloat" type="button" aria-label="Current prayer. Return to the top of the Prayer page" aria-hidden="true">
         <span class="current-prayer-float-icon"><span class="site-icon" id="currentPrayerFloatIcon" data-site-icon="asr" aria-hidden="true"></span></span>
         <span class="current-prayer-float-copy"><small>Current Prayer</small><strong id="currentPrayerFloatName">Asr</strong></span>
@@ -4146,6 +4562,7 @@
       </button>
 
       <nav class="tabbar" aria-label="Primary navigation">
+        <span class="tab-indicator" aria-hidden="true"></span>
         <button class="tab active" data-tab="Prayer"><span class="site-icon" data-site-icon="jummah" aria-hidden="true"></span><span>Prayer</span></button>
         <button class="tab" data-tab="News"><span class="site-icon" data-site-icon="news" aria-hidden="true"></span><span>News</span></button>
         <button class="tab" data-tab="Qibla"><i data-lucide="compass"></i><span>Qibla</span></button>
@@ -4173,6 +4590,16 @@
     let prayers = [];
     let jummah = appContent.jummah.shifts.map((shift, index) => [shiftLabel(shift.shift, index), shift.time, shift.speaker, shift.topic]);
     let news = appContent.news;
+    let renderedPrayerName = "";
+    let prayerListAnimationTimer = 0;
+    let lastCurrentPrayerVisualName = "";
+    let currentPrayerMotionTimer = 0;
+    let pageMotionTimer = 0;
+    let currentPageName = "Prayer";
+    let dayScheduleAnimations = [];
+    let scheduleChangeRequestId = 0;
+    let confirmationBannerTimer = 0;
+    let sliderFeedbackTimer = 0;
 
     const DEFAULT_NOTIFICATION_PREFERENCES = {
       enabled: false,
@@ -4211,10 +4638,38 @@
 
     const $ = (selector) => document.querySelector(selector);
     const phone = $(".phone");
+    const prefersReducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const DEFAULT_WEBSITE_ORIGIN = "https://www.icmnc.org";
     let selectedAmount = "$50";
     const KAABA = { lat: 21.422487, lon: 39.826206 };
     const ICM_LOCATION = { lat: 35.8235, lon: -78.8256, label: "ICM" };
+
+    function showConfirmationBanner(message = "Settings saved") {
+      const banner = $("#confirmationBanner");
+      const text = $("#confirmationBannerText");
+      if (!banner || !text) return;
+      window.clearTimeout(confirmationBannerTimer);
+      text.textContent = message;
+      banner.classList.add("visible");
+      banner.setAttribute("aria-hidden", "false");
+      confirmationBannerTimer = window.setTimeout(() => {
+        banner.classList.remove("visible");
+        banner.setAttribute("aria-hidden", "true");
+      }, 1900);
+    }
+
+    function animateEnabledBell(kind, value) {
+      if (prefersReducedMotion()) return;
+      document.querySelectorAll(`[data-${kind}-notification]`).forEach((button) => {
+        if (button.dataset[`${kind}Notification`] !== value) return;
+        button.classList.remove("bell-confirmed");
+        requestAnimationFrame(() => {
+          button.classList.add("bell-confirmed");
+          window.setTimeout(() => button.classList.remove("bell-confirmed"), 300);
+        });
+      });
+    }
+
     const qiblaState = {
       lat: ICM_LOCATION.lat,
       lon: ICM_LOCATION.lon,
@@ -4233,6 +4688,7 @@
       animationFrame: null,
       animationTimestamp: 0,
       aligned: false,
+      alignmentPulseFrame: 0,
       roseAngle: null,
       turnDirection: 1,
       askedLocation: false,
@@ -4393,6 +4849,7 @@
       const heading = normalizeDegrees(qiblaState.heading);
       const turn = signedAngle(bearing, heading);
       const absTurn = Math.abs(turn);
+      const wasAligned = qiblaState.aligned;
       const aligned = qiblaState.compassReady && (qiblaState.aligned ? absTurn <= 8 : absTurn <= 5);
       qiblaState.aligned = aligned;
       const dial = $("#qiblaDial");
@@ -4404,6 +4861,13 @@
       if (!Number.isFinite(qiblaState.displayedNeedleAngle)) qiblaState.displayedNeedleAngle = qiblaState.targetNeedleAngle;
       queueQiblaNeedleAnimation();
       dial.dataset.state = aligned ? "aligned" : qiblaState.sensorState;
+      if (aligned && !wasAligned) {
+        dial.classList.remove("just-aligned");
+        void dial.offsetWidth;
+        dial.classList.add("just-aligned");
+        clearTimeout(qiblaState.alignmentPulseFrame);
+        qiblaState.alignmentPulseFrame = window.setTimeout(() => dial.classList.remove("just-aligned"), 260);
+      }
       const hint = $("#qiblaSensorHint");
       if (hint) {
         hint.textContent = qiblaState.sensorState === "starting" ? "Starting compass…"
@@ -4632,14 +5096,53 @@
       }
     }
 
-    async function applyScheduleForDate(date) {
+    function cancelDayScheduleAnimations() {
+      dayScheduleAnimations.forEach((animation) => animation.cancel());
+      dayScheduleAnimations = [];
+    }
+
+    function animateDayPhase(keyframes, duration, easing, fill = "none") {
+      cancelDayScheduleAnimations();
+      if (prefersReducedMotion()) return Promise.resolve();
+      const targets = [
+        document.querySelector(".schedule-date"),
+        $("#prayerList")
+      ];
+      dayScheduleAnimations = targets
+        .filter((element) => element?.animate)
+        .map((element) => element.animate(keyframes, { duration, easing, fill }));
+      return Promise.all(dayScheduleAnimations.map((animation) => animation.finished.catch(() => undefined)));
+    }
+
+    async function applyScheduleForDate(date, direction = 0) {
+      const requestId = ++scheduleChangeRequestId;
+      cancelDayScheduleAnimations();
       selectedDate = new Date(date);
       selectedDate.setHours(12, 0, 0, 0);
       await loadMonthlySchedule(selectedDate);
+      if (requestId !== scheduleChangeRequestId) return;
+      if (direction) {
+        await animateDayPhase(
+          [{ opacity: 1 }, { opacity: .24 }],
+          90,
+          "cubic-bezier(.77,0,.175,1)",
+          "forwards"
+        );
+      }
+      if (requestId !== scheduleChangeRequestId) return;
       const record = dayCache.get(dateKey(selectedDate));
       if (record) prayers = scheduleToPrayers(record);
       renderScheduleNav();
+      renderPrayerList(currentPrayerState().previous.name);
+      refreshIcons();
       tick();
+      if (direction) {
+        animateDayPhase(
+          [{ opacity: .24 }, { opacity: 1 }],
+          180,
+          "cubic-bezier(.23,1,.32,1)"
+        );
+      }
       if (notificationPreferences.enabled) setTimeout(syncNotificationSchedule, 50);
     }
 
@@ -4780,15 +5283,18 @@
       return iconSvg(type);
     }
 
-    function renderPrayerList(nextName = "Asr") {
-      $("#prayerList").innerHTML = `
+    function renderPrayerList(nextName = "Asr", animate = false) {
+      const prayerList = $("#prayerList");
+      window.clearTimeout(prayerListAnimationTimer);
+      prayerList.classList.toggle("animate-rows", animate);
+      prayerList.innerHTML = `
         <div class="prayer-list-header" aria-hidden="true">
           <span class="prayer-column-heading">Prayer</span>
           <span class="adhan-column-heading">Adhan</span>
           <span class="iqamah-column-heading">Iqamah</span>
         </div>
-        ${prayers.map(([name, time, icon, iqamah]) => `
-          <div class="prayer-row ${name === nextName ? "selected" : ""}">
+        ${prayers.map(([name, time, icon, iqamah], index) => `
+          <div class="prayer-row ${name === nextName ? "selected" : ""}" style="--row-delay:${Math.min(index * 34, 170)}ms">
             <span class="prayer-glyph">${prayerIcon(icon)}</span>
             <span class="prayer-label"><strong class="prayer-name">${name}</strong></span>
             ${name === "Sunrise" ? `<span aria-hidden="true"></span>` : `
@@ -4800,25 +5306,59 @@
           </div>
         `).join("")}
       `;
+      renderedPrayerName = nextName;
+      if (animate) {
+        prayerListAnimationTimer = window.setTimeout(() => {
+          prayerList.classList.remove("animate-rows");
+        }, 450);
+      }
+    }
+
+    function animateCurrentPrayerChange() {
+      if (prefersReducedMotion()) return;
+      window.clearTimeout(currentPrayerMotionTimer);
+      [currentPrayerCard, currentPrayerFloat].forEach((element) => {
+        element?.classList.remove("current-prayer-changing");
+        if (element) void element.offsetWidth;
+        element?.classList.add("current-prayer-changing");
+      });
+      currentPrayerMotionTimer = window.setTimeout(() => {
+        currentPrayerCard?.classList.remove("current-prayer-changing");
+        currentPrayerFloat?.classList.remove("current-prayer-changing");
+      }, 260);
     }
 
     function tick() {
       const state = currentPrayerState();
       const next = state.next;
       const current = state.previous;
+      const currentPrayerChanged = Boolean(lastCurrentPrayerVisualName && lastCurrentPrayerVisualName !== current.name);
       $("#nextPrayerName").textContent = current.name;
       $("#nextPrayerTime").textContent = current.time;
-      $("#currentPrayerTopIcon").dataset.siteIcon = current.icon || "dhuhr";
       $("#currentPrayerFloatName").textContent = current.name;
       $("#currentPrayerFloatTime").textContent = current.time;
-      $("#currentPrayerFloatIcon").dataset.siteIcon = current.icon || "dhuhr";
+      const currentIcon = current.icon || "dhuhr";
+      const currentPrayerTopIcon = $("#currentPrayerTopIcon");
+      const currentPrayerFloatIcon = $("#currentPrayerFloatIcon");
+      if (currentPrayerTopIcon.dataset.siteIcon !== currentIcon) {
+        currentPrayerTopIcon.dataset.siteIcon = currentIcon;
+        currentPrayerTopIcon.innerHTML = prayerIcon(currentIcon);
+      }
+      if (currentPrayerFloatIcon.dataset.siteIcon !== currentIcon) {
+        currentPrayerFloatIcon.dataset.siteIcon = currentIcon;
+        currentPrayerFloatIcon.innerHTML = prayerIcon(currentIcon);
+      }
       $("#nextCountdownLabel").textContent = `${next.name} is in`;
       $("#countdown").textContent = formatDuration(next.date - state.now);
       const span = next.date - state.previous.date;
       const elapsed = state.now - state.previous.date;
       $("#dayProgress").style.width = `${Math.max(8, Math.min(92, (elapsed / span) * 100))}%`;
-      renderPrayerList(current.name);
-      refreshIcons();
+      if (renderedPrayerName !== current.name) {
+        renderPrayerList(current.name);
+        refreshIcons();
+      }
+      if (currentPrayerChanged) animateCurrentPrayerChange();
+      lastCurrentPrayerVisualName = current.name;
     }
 
     function renderJummah() {
@@ -4913,7 +5453,7 @@
         const image = newsImagePresentation(item);
         const category = plainText(item.category, "Announcement", 40);
         return `
-        <button class="card news-card" type="button" data-news-index="${sourceIndex}" aria-label="Read ${escapeHtml(item.title)}">
+        <button class="card news-card" type="button" data-news-index="${sourceIndex}" aria-label="Read ${escapeHtml(item.title)}" style="--news-delay:${Math.min(sourceIndex * 42, 210)}ms">
           <span class="news-card-poster-wrap" style="${image.style}"><img class="news-card-poster" data-news-image data-fit="${image.fit}" data-fallback-src="assets/news/ramadan.png" src="${escapeHtml(item.image || "assets/news/ramadan.png")}" alt="${escapeHtml(item.imageAlt)}" loading="lazy" decoding="async" style="${image.style}"></span>
           <span class="news-card-copy">
             <span class="news-card-meta">
@@ -5297,9 +5837,38 @@
       if (lastError) console.warn("CMS sync unavailable", lastError);
     }
 
-    function openNewsDetail(index) {
+    function openNewsDetail(index, sourceCard = null) {
       const item = news[index];
       if (!item) return;
+      const detailCard = document.querySelector(".news-detail-card");
+      const detailPosterWrap = document.querySelector(".news-detail-poster-wrap");
+      const sourcePoster = sourceCard?.querySelector(".news-card-poster");
+      const sourcePosterWrap = sourceCard?.querySelector(".news-card-poster-wrap");
+      const canHandoff = Boolean(sourcePoster && sourcePosterWrap && detailPosterWrap && !prefersReducedMotion());
+      const sourceRect = canHandoff ? sourcePosterWrap.getBoundingClientRect() : null;
+      let handoffClone = null;
+      if (canHandoff) {
+        const sourceStyle = getComputedStyle(sourcePoster);
+        handoffClone = sourcePoster.cloneNode(false);
+        handoffClone.className = "news-handoff-clone";
+        handoffClone.removeAttribute("loading");
+        handoffClone.removeAttribute("decoding");
+        handoffClone.src = sourcePoster.currentSrc || sourcePoster.src;
+        Object.assign(handoffClone.style, {
+          left: `${sourceRect.left}px`,
+          top: `${sourceRect.top}px`,
+          width: `${sourceRect.width}px`,
+          height: `${sourceRect.height}px`,
+          objectFit: sourceStyle.objectFit,
+          objectPosition: sourceStyle.objectPosition,
+          padding: sourceStyle.padding,
+          background: getComputedStyle(sourcePosterWrap).backgroundColor,
+          borderRadius: `${getComputedStyle(sourceCard).borderRadius} ${getComputedStyle(sourceCard).borderRadius} 0 0`
+        });
+        document.body.appendChild(handoffClone);
+        detailPosterWrap.classList.add("is-handoff-target");
+        detailCard?.classList.add("has-poster-handoff");
+      }
       const image = newsImagePresentation(item);
       $("#newsDetailPoster").hidden = false;
       delete $("#newsDetailPoster").dataset.fallbackApplied;
@@ -5321,7 +5890,36 @@
       sourceLink.hidden = !item.url;
       if (item.url) sourceLink.href = item.url;
       else sourceLink.removeAttribute("href");
-      setPage("News Detail");
+      setPage("News Detail", { direction: 1, animatePage: !canHandoff });
+      if (detailCard) {
+        detailCard.classList.remove("is-entering");
+        requestAnimationFrame(() => {
+          detailCard.classList.add("is-entering");
+          window.setTimeout(() => detailCard.classList.remove("is-entering"), 260);
+        });
+      }
+      if (handoffClone && sourceRect) {
+        requestAnimationFrame(() => {
+          const targetRect = detailPosterWrap.getBoundingClientRect();
+          const deltaX = targetRect.left - sourceRect.left;
+          const deltaY = targetRect.top - sourceRect.top;
+          const scaleX = targetRect.width / sourceRect.width;
+          const scaleY = targetRect.height / sourceRect.height;
+          const cleanup = () => {
+            detailPosterWrap.classList.remove("is-handoff-target");
+            detailCard?.classList.remove("has-poster-handoff");
+            handoffClone.remove();
+          };
+          const animation = handoffClone.animate(
+            [
+              { opacity: 1, transform: "translate3d(0,0,0) scale(1,1)" },
+              { opacity: 1, transform: `translate3d(${deltaX}px,${deltaY}px,0) scale(${scaleX},${scaleY})` }
+            ],
+            { duration: 260, easing: "cubic-bezier(.23,1,.32,1)", fill: "forwards" }
+          );
+          animation.finished.then(cleanup, cleanup);
+        });
+      }
     }
 
     function renderDonate() {
@@ -5543,6 +6141,35 @@
       refreshIcons();
     }
 
+    function warningTimeLabel(value, zeroLabel) {
+      if (value === 0) return zeroLabel;
+      if (value === 60) return "1 hr";
+      if (value === 90) return "1.5 hrs";
+      return `${value} min`;
+    }
+
+    function updateWarningSlider(input) {
+      const isPrayerSlider = input.matches("[data-prayer-lead]");
+      const value = Number(input.value);
+      const zeroLabel = isPrayerSlider ? "Off" : "At start";
+      const outputName = isPrayerSlider ? "prayer" : "jummah";
+      const label = warningTimeLabel(value, zeroLabel);
+      const maximum = Number(input.max) || 1;
+      input.style.setProperty("--range-progress", `${(value / maximum) * 100}%`);
+      input.setAttribute("aria-valuetext", label);
+      const output = document.querySelector(`[data-warning-output="${outputName}"]`);
+      if (output) output.textContent = label;
+      if (isPrayerSlider) notificationPreferences.prayerLeadMinutes = value;
+      else notificationPreferences.jummahLeadMinutes = value;
+      const row = input.closest(".warning-slider-row");
+      document.querySelectorAll(".warning-slider-row.is-adjusting").forEach((node) => {
+        if (node !== row) node.classList.remove("is-adjusting");
+      });
+      row?.classList.add("is-adjusting");
+      window.clearTimeout(sliderFeedbackTimer);
+      sliderFeedbackTimer = window.setTimeout(() => row?.classList.remove("is-adjusting"), 220);
+    }
+
     function renderSettings() {
       const selectedPreviewState = adhanPreviewState.id === notificationPreferences.adhanSound ? adhanPreviewState.state : "idle";
       const previewIcon = selectedPreviewState === "loading" ? "loader-circle" : selectedPreviewState === "playing" ? "pause" : "play";
@@ -5569,10 +6196,11 @@
               <span class="settings-icon"><i data-lucide="paintbrush"></i></span>
               <span><strong>App appearance</strong><small>Choose the theme that feels best</small></span>
             </div>
-            <div class="theme-toggle" aria-label="App theme">
-              <button class="${phone.dataset.theme === "light" ? "active" : ""}" data-theme-choice="light">Light</button>
-              <button class="${phone.dataset.theme === "dark" ? "active" : ""}" data-theme-choice="dark">Dark</button>
-            </div>
+            <button class="theme-slider" type="button" role="switch" aria-label="Use dark mode" aria-checked="${phone.dataset.theme === "dark"}" data-theme-toggle>
+              <span class="theme-slider-indicator" aria-hidden="true"></span>
+              <span class="theme-slider-option"><i data-lucide="sun"></i><span>Light</span></span>
+              <span class="theme-slider-option"><i data-lucide="moon"></i><span>Dark</span></span>
+            </button>
           </div>
         </section>
         <section class="settings-section">
@@ -5593,17 +6221,25 @@
                   <button class="settings-preview ${selectedPreviewState === "loading" ? "is-loading" : ""}" type="button" data-adhan-preview aria-label="${previewLabel}" aria-pressed="${selectedPreviewState === "playing"}"><i data-lucide="${previewIcon}"></i></button>
                 </span>
               </div>
-              <div class="settings-control-row compact">
-                <span class="settings-control-copy"><strong>Prayer warning time</strong><small>Applies only to the prayers selected on the Prayer tab</small></span>
-                <select class="settings-select" data-prayer-lead aria-label="Advance prayer reminder">
-                  ${[[0,"Off"],[5,"5 minutes"],[10,"10 minutes"],[15,"15 minutes"],[30,"30 minutes"]].map(([value,label]) => `<option value="${value}" ${notificationPreferences.prayerLeadMinutes === value ? "selected" : ""}>${label}</option>`).join("")}
-                </select>
+              <div class="settings-control-row compact warning-slider-row">
+                <div class="warning-slider-heading">
+                  <span class="settings-control-copy"><strong>Prayer warning time</strong><small>Before the prayers selected on the Prayer tab</small></span>
+                  <output class="warning-slider-value" data-warning-output="prayer">${warningTimeLabel(notificationPreferences.prayerLeadMinutes, "Off")}</output>
+                </div>
+                <div class="warning-slider-control">
+                  <input class="warning-slider" type="range" min="0" max="30" step="1" value="${notificationPreferences.prayerLeadMinutes}" style="--range-progress:${(notificationPreferences.prayerLeadMinutes / 30) * 100}%" data-prayer-lead aria-label="Prayer warning time" aria-valuetext="${warningTimeLabel(notificationPreferences.prayerLeadMinutes, "Off")}">
+                  <div class="warning-slider-limits" aria-hidden="true"><span>Off</span><span>30 min</span></div>
+                </div>
               </div>
-              <div class="settings-control-row compact">
-                <span class="settings-control-copy"><strong>Jummah warning time</strong><small>Applies only to shifts selected on the Prayer tab</small></span>
-                <select class="settings-select" data-jummah-lead aria-label="Jummah warning time">
-                  ${[[0,"At start"],[15,"15 minutes"],[30,"30 minutes"],[45,"45 minutes"],[60,"1 hour"],[90,"90 minutes"]].map(([value,label]) => `<option value="${value}" ${notificationPreferences.jummahLeadMinutes === value ? "selected" : ""}>${label}</option>`).join("")}
-                </select>
+              <div class="settings-control-row compact warning-slider-row">
+                <div class="warning-slider-heading">
+                  <span class="settings-control-copy"><strong>Jummah warning time</strong><small>Before the shifts selected on the Prayer tab</small></span>
+                  <output class="warning-slider-value" data-warning-output="jummah">${warningTimeLabel(notificationPreferences.jummahLeadMinutes, "At start")}</output>
+                </div>
+                <div class="warning-slider-control">
+                  <input class="warning-slider" type="range" min="0" max="90" step="1" value="${notificationPreferences.jummahLeadMinutes}" style="--range-progress:${(notificationPreferences.jummahLeadMinutes / 90) * 100}%" data-jummah-lead aria-label="Jummah warning time" aria-valuetext="${warningTimeLabel(notificationPreferences.jummahLeadMinutes, "At start")}">
+                  <div class="warning-slider-limits" aria-hidden="true"><span>At start</span><span>90 min</span></div>
+                </div>
               </div>
             </div>
             <div class="notification-status" data-state="${notificationSyncState.state}">${notificationSyncState.message}</div>
@@ -5651,15 +6287,47 @@
       contentScroller.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    function setPage(page) {
-      document.querySelectorAll(".page").forEach((node) => node.classList.toggle("active", node.dataset.page === page));
-      const activeTab = page === "News Detail" ? "News" : page;
-      document.querySelectorAll(".tab").forEach((node) => node.classList.toggle("active", node.dataset.tab === activeTab));
+    function primaryTabForPage(page) {
+      return page === "News Detail" ? "News" : page === "Full Schedule" ? "Prayer" : page;
+    }
+
+    function setPage(page, { direction = null, animatePage = true } = {}) {
+      const tabs = [...document.querySelectorAll(".tab")];
+      const previousTab = primaryTabForPage(currentPageName);
+      const activeTab = primaryTabForPage(page);
+      const previousTabIndex = tabs.findIndex((node) => node.dataset.tab === previousTab);
+      const activeTabIndex = tabs.findIndex((node) => node.dataset.tab === activeTab);
+      const resolvedDirection = direction ?? Math.sign(activeTabIndex - previousTabIndex);
+      const pageChanged = currentPageName !== page;
+      const pages = [...document.querySelectorAll(".page")];
+      window.clearTimeout(pageMotionTimer);
+      pages.forEach((node) => {
+        node.classList.remove("page-enter-forward", "page-enter-backward");
+        node.classList.toggle("active", node.dataset.page === page);
+      });
+      const activePage = document.querySelector(`.page[data-page="${page}"]`);
+      if (pageChanged && animatePage && resolvedDirection && activePage && !prefersReducedMotion()) {
+        activePage.classList.add(resolvedDirection > 0 ? "page-enter-forward" : "page-enter-backward");
+        pageMotionTimer = window.setTimeout(() => {
+          activePage.classList.remove("page-enter-forward", "page-enter-backward");
+        }, 220);
+      }
+      if (page === "Full Schedule" && activePage) {
+        activePage.classList.remove("is-entering");
+        requestAnimationFrame(() => activePage.classList.add("is-entering"));
+        window.setTimeout(() => activePage.classList.remove("is-entering"), 300);
+      }
+      tabs.forEach((node) => node.classList.toggle("active", node.dataset.tab === activeTab));
+      const tabIndicator = document.querySelector(".tab-indicator");
+      if (tabIndicator && activeTabIndex >= 0) {
+        tabIndicator.style.transform = `translateX(${activeTabIndex * 100}%)`;
+      }
       $(".content").scrollTop = 0;
       if (page === "Full Schedule") renderFullSchedule();
       if (page === "Qibla") startQibla();
       refreshIcons();
       queueCurrentPrayerFloatUpdate();
+      currentPageName = page;
     }
 
     document.addEventListener("click", (event) => {
@@ -5677,16 +6345,17 @@
         refreshIcons();
       }
 
-      const themeChoice = event.target.closest("[data-theme-choice]");
-      if (themeChoice) {
-        const theme = themeChoice.dataset.themeChoice;
-        phone.dataset.theme = theme;
-        document.querySelectorAll("[data-theme-choice]").forEach((button) => button.classList.toggle("active", button === themeChoice));
+      const themeToggle = event.target.closest("[data-theme-toggle]");
+      if (themeToggle) {
+        const useDarkTheme = phone.dataset.theme !== "dark";
+        phone.dataset.theme = useDarkTheme ? "dark" : "light";
+        themeToggle.setAttribute("aria-checked", String(useDarkTheme));
       }
 
       if (event.target.closest("[data-notification-toggle]")) {
         notificationPreferences.enabled = !notificationPreferences.enabled;
         syncNotificationSchedule();
+        showConfirmationBanner(notificationPreferences.enabled ? "Notifications turned on" : "Notifications turned off");
         return;
       }
 
@@ -5701,6 +6370,8 @@
         renderPrayerList(currentPrayerState().previous.name);
         saveNotificationPreferences();
         refreshIcons();
+        if (!wasSelected) animateEnabledBell("prayer", prayer);
+        showConfirmationBanner(`${prayer} reminder ${wasSelected ? "off" : "on"}`);
         if (notificationPreferences.enabled) syncNotificationSchedule();
         return;
       }
@@ -5717,6 +6388,8 @@
         renderJummah();
         saveNotificationPreferences();
         refreshIcons();
+        if (!wasSelected) animateEnabledBell("jummah", shift);
+        showConfirmationBanner(`${shift} reminder ${wasSelected ? "off" : "on"}`);
         if (notificationPreferences.enabled) syncNotificationSchedule();
         return;
       }
@@ -5728,16 +6401,18 @@
 
       const dayNav = event.target.closest("[data-day-nav]");
       if (dayNav) {
+        const direction = Math.sign(Number(dayNav.dataset.dayNav));
         const nextDate = new Date(selectedDate);
         nextDate.setDate(nextDate.getDate() + Number(dayNav.dataset.dayNav));
-        applyScheduleForDate(nextDate);
+        applyScheduleForDate(nextDate, direction);
         return;
       }
 
       if (event.target.closest("[data-prayer-today]")) {
         const today = new Date();
         today.setHours(12, 0, 0, 0);
-        applyScheduleForDate(today);
+        const direction = Math.sign(today.getTime() - selectedDate.getTime());
+        applyScheduleForDate(today, direction);
         return;
       }
 
@@ -5772,25 +6447,26 @@
 
       const newsCard = event.target.closest("[data-news-index]");
       if (newsCard) {
-        openNewsDetail(Number(newsCard.dataset.newsIndex));
+        openNewsDetail(Number(newsCard.dataset.newsIndex), newsCard);
       }
 
       if (event.target.closest("[data-news-back]")) {
-        setPage("News");
+        setPage("News", { direction: -1 });
       }
 
     });
 
-    document.addEventListener("change", (event) => {
-      if (event.target.matches("[data-prayer-lead]")) {
-        notificationPreferences.prayerLeadMinutes = Number(event.target.value);
-        syncNotificationSchedule();
-        return;
+    document.addEventListener("input", (event) => {
+      if (event.target.matches("[data-prayer-lead], [data-jummah-lead]")) {
+        updateWarningSlider(event.target);
       }
+    });
 
-      if (event.target.matches("[data-jummah-lead]")) {
-        notificationPreferences.jummahLeadMinutes = Number(event.target.value);
+    document.addEventListener("change", (event) => {
+      if (event.target.matches("[data-prayer-lead], [data-jummah-lead]")) {
+        updateWarningSlider(event.target);
         syncNotificationSchedule();
+        showConfirmationBanner("Warning time saved");
         return;
       }
 
@@ -5807,6 +6483,7 @@
         const selectedOption = ADHAN_OPTIONS.find((option) => option.id === notificationPreferences.adhanSound);
         if (selectedOption?.url) getAdhanPreviewAudio(selectedOption);
         saveNotificationPreferences();
+        showConfirmationBanner("Adhan choice saved");
         if (notificationPreferences.enabled) syncNotificationSchedule();
         else renderSettings();
         return;
@@ -5835,7 +6512,7 @@
     const initialScheduleRecord = dayCache.get(dateKey(selectedDate)) || Object.values(FALLBACK_TIMETABLE).flat()[0];
     if (initialScheduleRecord) prayers = scheduleToPrayers(initialScheduleRecord);
     renderScheduleNav();
-    renderPrayerList("Asr");
+    renderPrayerList("Asr", true);
     renderJummah();
     renderFrontJummah();
     renderNews();
