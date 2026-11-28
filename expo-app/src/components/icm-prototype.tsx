@@ -20,6 +20,9 @@ const lucideUrl = assetUrl(require('@/assets/prototype/lucide.txt'));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const fallbackTimetableUrl = assetUrl(require('@/assets/prototype/assets/content/fallback-timetable.txt'));
 // eslint-disable-next-line @typescript-eslint/no-require-imports
+const demoContentUrl = assetUrl(require('@/assets/prototype/assets/content/demo-content.txt'));
+// Metro needs a static require for the bundled content asset.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const fallbackContentUrl = assetUrl(require('@/assets/prototype/assets/content/fallback-content.txt'));
 const kaabaUrl = assetUrl(require('@/assets/prototype/assets/kaaba-compass-centered.png'));
 const ramadanUrl = assetUrl(require('@/assets/prototype/assets/news/ramadan.png'));
@@ -60,6 +63,7 @@ type NotificationScheduleItem = {
   body: string;
   date: number;
   kind: 'prayer' | 'jummah';
+  sound?: boolean;
 };
 
 type NotificationSyncResult = {
@@ -77,7 +81,7 @@ type ContentFetchResult = {
 
 declare global {
   interface Window {
-    ICM_APP_CONFIG?: { cmsEndpoint?: string };
+    ICM_APP_CONFIG?: { cmsEndpoint?: string; allowInsecureLocal?: boolean; demoMode?: boolean };
     icmNativeQibla?: {
       start: () => Promise<QiblaReading>;
       read: () => Promise<QiblaReading>;
@@ -136,6 +140,7 @@ export default function IcmPrototype({
   getNotificationStatus,
   fetchContent,
   cmsEndpoint,
+  allowInsecureLocal,
 }: {
   dom?: import('expo/dom').DOMProps;
   safeAreaTop: number;
@@ -148,6 +153,7 @@ export default function IcmPrototype({
   getNotificationStatus: () => Promise<NotificationSyncResult>;
   fetchContent: (url: string) => Promise<ContentFetchResult>;
   cmsEndpoint: string;
+  allowInsecureLocal: boolean;
 }) {
   const [error, setError] = useState('');
 
@@ -162,15 +168,17 @@ export default function IcmPrototype({
       status: getNotificationStatus,
     };
     window.icmNativeContent = { fetch: fetchContent };
-    window.ICM_APP_CONFIG = { cmsEndpoint };
+    const demoMode = process.env.EXPO_PUBLIC_DEMO_MODE === '1';
+    window.ICM_APP_CONFIG = { cmsEndpoint, allowInsecureLocal, demoMode };
 
     Promise.all([
       fetchText(prototypeUrl),
       fetchText(lucideUrl),
       fetchText(fallbackTimetableUrl),
       fetchText(fallbackContentUrl),
+      fetchText(demoContentUrl),
     ])
-      .then(([html, lucideSource, fallbackTimetableSource, fallbackContentSource]) => {
+      .then(([html, lucideSource, fallbackTimetableSource, fallbackContentSource, demoContentSource]) => {
         if (cancelled) return;
         document.open();
         document.write(injectNativeShell(html, {
@@ -178,7 +186,7 @@ export default function IcmPrototype({
           right: safeAreaRight,
           bottom: safeAreaBottom,
           left: safeAreaLeft,
-        }, lucideSource, fallbackTimetableSource, fallbackContentSource));
+        }, lucideSource, fallbackTimetableSource, fallbackContentSource + (demoMode ? "\n" + demoContentSource : "")));
         document.close();
       })
       .catch((reason: unknown) => {
@@ -192,11 +200,15 @@ export default function IcmPrototype({
       delete window.icmNativeContent;
       delete window.ICM_APP_CONFIG;
     };
-  }, [cmsEndpoint, configureNotifications, fetchContent, getNotificationStatus, getQiblaReading, safeAreaBottom, safeAreaLeft, safeAreaRight, safeAreaTop, startQibla]);
+  }, [allowInsecureLocal, cmsEndpoint, configureNotifications, fetchContent, getNotificationStatus, getQiblaReading, safeAreaBottom, safeAreaLeft, safeAreaRight, safeAreaTop, startQibla]);
 
   if (error) {
     return <main style={{ padding: 24, fontFamily: 'system-ui', color: '#121827' }}>{error}</main>;
   }
 
-  return <main style={{ minHeight: '100vh', background: '#fbfdfc' }} />;
+  return <main aria-busy="true" aria-label="Loading ICM" style={{ minHeight: '100vh', background: '#fbfdfc', padding: '36px 20px', boxSizing: 'border-box' }}>
+    <div style={{maxWidth:440,margin:'auto'}}><div style={{height:180,background:'#e5eee8',borderRadius:20,marginBottom:24}} />
+    <div style={{height:48,background:'#e5eee8',borderRadius:12,marginBottom:24}} />
+    {Array.from({length:6},(_,index)=><div key={index} style={{height:50,display:'flex',alignItems:'center',gap:24,borderBottom:'1px solid #e5eee8'}}><span style={{height:14,background:'#e5eee8',borderRadius:4,flex:2}}/><span style={{height:14,background:'#e5eee8',borderRadius:4,flex:1}}/><span style={{height:14,background:'#e5eee8',borderRadius:4,flex:1}}/></div>)}</div>
+  </main>;
 }

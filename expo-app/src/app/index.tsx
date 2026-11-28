@@ -1,6 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
 import * as Location from 'expo-location';
-import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useRef } from 'react';
 import { Linking, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,6 +35,7 @@ type NotificationScheduleItem = {
   body: string;
   date: number;
   kind: 'prayer' | 'jummah';
+  sound?: boolean;
 };
 
 type NotificationSyncResult = {
@@ -51,18 +51,29 @@ type ContentFetchResult = {
   body: string;
 };
 
-if (process.env.EXPO_OS !== 'web') {
+type NotificationsModule = typeof import('expo-notifications');
+type NotificationPermissions = Awaited<ReturnType<NotificationsModule['getPermissionsAsync']>>;
+let notificationsPromise: Promise<NotificationsModule> | undefined;
+let notificationHandlerConfigured = false;
+
+async function nativeNotifications() {
+  notificationsPromise ??= import('expo-notifications');
+  const Notifications = await notificationsPromise;
+  if (!notificationHandlerConfigured) {
+    notificationHandlerConfigured = true;
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldPlaySound: true,
+    handleNotification: async (notification) => ({
+      shouldPlaySound: notification.request.content.data?.sound === true,
       shouldSetBadge: false,
       shouldShowBanner: true,
       shouldShowList: true,
     }),
   });
+  }
+  return Notifications;
 }
 
-function notificationsAllowed(settings: Notifications.NotificationPermissionsStatus) {
+function notificationsAllowed(Notifications: NotificationsModule, settings: NotificationPermissions) {
   const iosStatus = settings.ios?.status;
   return settings.granted
     || iosStatus === Notifications.IosAuthorizationStatus.AUTHORIZED
@@ -72,6 +83,7 @@ function notificationsAllowed(settings: Notifications.NotificationPermissionsSta
 
 export default function IndexScreen() {
   const insets = useSafeAreaInsets();
+  const notificationQueue = useRef<Promise<unknown>>(Promise.resolve());
   const headingSubscription = useRef<Location.LocationSubscription | null>(null);
   const latestQiblaReading = useRef<QiblaReading>({
     ...ICM_LOCATION,
@@ -93,12 +105,13 @@ export default function IndexScreen() {
     if (process.env.EXPO_OS === 'web') {
       return { granted: false, scheduledCount: 0, message: 'Notification scheduling is available in Expo Go and installed builds.' };
     }
+    const Notifications = await nativeNotifications();
     const [permissions, scheduled] = await Promise.all([
       Notifications.getPermissionsAsync(),
       Notifications.getAllScheduledNotificationsAsync(),
     ]);
     return {
-      granted: notificationsAllowed(permissions),
+      granted: notificationsAllowed(Notifications, permissions),
       scheduledCount: scheduled.length,
       message: scheduled.length ? `${scheduled.length} reminders scheduled.` : 'No reminders scheduled.',
     };
@@ -106,7 +119,12 @@ export default function IndexScreen() {
 
   const fetchContent = useCallback(async (url: string): Promise<ContentFetchResult> => {
     const parsed = new URL(url);
-    const isLocalDevelopment = parsed.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(parsed.hostname);
+    const isPrivateAddress = parsed.hostname === 'localhost'
+      || parsed.hostname === '127.0.0.1'
+      || parsed.hostname.startsWith('10.')
+      || parsed.hostname.startsWith('192.168.')
+      || /^172\.(1[6-9]|2\d|3[01])\./.test(parsed.hostname);
+    const isLocalDevelopment = __DEV__ && parsed.protocol === 'http:' && isPrivateAddress;
     if (parsed.protocol !== 'https:' && !isLocalDevelopment) {
       throw new Error('CMS endpoints must use HTTPS.');
     }
@@ -135,37 +153,41 @@ export default function IndexScreen() {
     preferences: NotificationPreferences,
     items: NotificationScheduleItem[],
   ): Promise<NotificationSyncResult> => {
+    const apply = async (): Promise<NotificationSyncResult> => {
     if (process.env.EXPO_OS === 'web') {
       return { granted: false, scheduledCount: 0, message: 'Open this app in Expo Go to enable reminders.' };
     }
+    const Notifications = await nativeNotifications();
 
     if (process.env.EXPO_OS === 'android') {
       await Notifications.setNotificationChannelAsync('icm-reminders', {
         name: 'ICM prayer and Jummah reminders',
         importance: Notifications.AndroidImportance.HIGH,
         sound: 'default',
-        vibrationPattern: [0, 180, 120, 180],
+        enableVibrate: false,
         lightColor: '#D99A24',
       });
     }
 
+    if (process.env.EXPO_OS === 'android') await Notifications.setNotificationChannelAsync('icm-silent', { name: 'ICM silent reminders', importance: Notifications.AndroidImportance.HIGH, sound: null, enableVibrate: false });
+
     if (!preferences.enabled) {
-      await Notifications.cancelAllScheduledNotificationsAsync();
+      await Promise.all((await Notifications.getAllScheduledNotificationsAsync()).filter(item => item.content.data?.source === 'icm-mobile').map(item => Notifications.cancelScheduledNotificationAsync(item.identifier)));
       return { granted: true, scheduledCount: 0, message: 'Notifications are off.' };
     }
 
     let permissions = await Notifications.getPermissionsAsync();
-    if (!notificationsAllowed(permissions)) {
+    if (!notificationsAllowed(Notifications, permissions)) {
       permissions = await Notifications.requestPermissionsAsync({
         ios: { allowAlert: true, allowBadge: false, allowSound: true },
       });
     }
 
-    if (!notificationsAllowed(permissions)) {
+    if (!notificationsAllowed(Notifications, permissions)) {
       return { granted: false, scheduledCount: 0, message: 'Notifications are disabled in your device settings.' };
     }
 
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    await Promise.all((await Notifications.getAllScheduledNotificationsAsync()).filter(item => item.content.data?.source === 'icm-mobile').map(item => Notifications.cancelScheduledNotificationAsync(item.identifier)));
     const futureItems = items
       .filter((item) => Number.isFinite(item.date) && item.date > Date.now() + 5000)
       .sort((a, b) => a.date - b.date)
@@ -177,13 +199,13 @@ export default function IndexScreen() {
         content: {
           title: item.title,
           body: item.body,
-          sound: 'default',
-          data: { kind: item.kind, source: 'icm-mobile', adhanSound: preferences.adhanSound },
+          sound: item.sound ? 'default' : false,
+          data: { kind: item.kind, source: 'icm-mobile', sound: Boolean(item.sound), adhanSound: preferences.adhanSound },
         },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: new Date(item.date),
-          channelId: 'icm-reminders',
+          channelId: item.sound ? 'icm-reminders' : 'icm-silent',
         },
       });
     }
@@ -193,9 +215,21 @@ export default function IndexScreen() {
       scheduledCount: futureItems.length,
       message: futureItems.length ? `${futureItems.length} reminders scheduled.` : 'No upcoming reminders were found.',
     };
+    };
+    const result = notificationQueue.current.then(apply, apply);
+    notificationQueue.current = result.catch(() => undefined);
+    return result;
   }, []);
 
   const startQibla = useCallback(async (): Promise<QiblaReading> => {
+    if (process.env.EXPO_OS === 'web') {
+      latestQiblaReading.current = {
+        ...latestQiblaReading.current,
+        status: 'unavailable',
+        message: 'Open this app in Expo Go on your phone to use the live compass.',
+      };
+      return { ...latestQiblaReading.current };
+    }
     latestQiblaReading.current = {
       ...latestQiblaReading.current,
       status: 'starting',
@@ -208,7 +242,7 @@ export default function IndexScreen() {
         latestQiblaReading.current = {
           ...latestQiblaReading.current,
           status: 'permission-denied',
-          message: 'Location was not allowed. Using ICM as the location; use the manual heading slider below.',
+          message: 'Location permission is needed for the compass. Allow location in your device settings.',
         };
         return { ...latestQiblaReading.current };
       }
@@ -243,7 +277,7 @@ export default function IndexScreen() {
       latestQiblaReading.current = {
         ...latestQiblaReading.current,
         status: 'unavailable',
-        message: 'The compass is unavailable right now. Use the manual heading slider below.',
+        message: 'The compass is unavailable right now. Check location permissions and try again.',
       };
       return { ...latestQiblaReading.current };
     }
@@ -263,7 +297,10 @@ export default function IndexScreen() {
         getNotificationStatus={getNotificationStatus}
         fetchContent={fetchContent}
         cmsEndpoint={process.env.EXPO_PUBLIC_CMS_URL ?? ''}
+        allowInsecureLocal={__DEV__}
         dom={{
+          // Avoid the SDK 58 DomWebView mount race on iOS (expo/expo#54028).
+          useExpoDOMWebView: process.env.EXPO_OS !== 'ios',
           style: { flex: 1 },
           scrollEnabled: false,
           contentInsetAdjustmentBehavior: 'never',

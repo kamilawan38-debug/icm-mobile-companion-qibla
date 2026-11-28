@@ -14,7 +14,10 @@
         "tagline": { "type": "string", "maxLength": 240 },
         "address": { "type": "string", "maxLength": 240 },
         "email": { "type": "string", "format": "email" },
-        "websiteUrl": { "type": "string", "format": "uri" }
+        "newsletterUrl": { "type": "string", "format": "uri" },
+        "facebook": { "type": "string", "format": "uri" },
+        "instagram": { "type": "string", "format": "uri" },
+        "youtube": { "type": "string", "format": "uri" }
       },
       "additionalProperties": true
     },
@@ -24,7 +27,7 @@
         "title": { "type": "string", "maxLength": 160 },
         "description": { "type": "string", "maxLength": 400 },
         "buttonLabel": { "type": "string", "maxLength": 80 },
-        "url": { "type": "string", "format": "uri" }
+        "url": { "type": "string", "format": "uri-reference" }
       },
       "additionalProperties": true
     },
@@ -39,6 +42,7 @@
           "title": { "type": "string", "maxLength": 160 },
           "date": { "type": "string" },
           "summary": { "type": "string", "maxLength": 500 },
+          "body": { "type": "string", "maxLength": 10000 },
           "category": { "type": "string", "maxLength": 40 },
           "image": { "type": "string" },
           "imageAlt": { "type": "string", "maxLength": 180 },
@@ -79,6 +83,7 @@
       "type": "object",
       "properties": {
         "ajaxUrl": { "type": "string", "format": "uri" },
+        "apiUrl": { "type": "string", "format": "uri-reference" },
         "months": { "type": "object" }
       },
       "additionalProperties": true
